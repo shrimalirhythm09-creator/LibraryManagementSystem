@@ -25,7 +25,7 @@ public interface BookRepositary extends JpaRepository<Book,Long> {
               AND b.active = true
             """)
     Page<Book> searchBookWithFilters(
-            @Param("searchTerms") String searchTerm,
+            @Param("searchTerm") String searchTerm,
             @Param("genreId") Long genreId,
             @Param("availableOnly")  boolean availableOnly,
             Pageable pageable

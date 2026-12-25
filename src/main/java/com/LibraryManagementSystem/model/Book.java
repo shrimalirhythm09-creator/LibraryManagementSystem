@@ -15,13 +15,14 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@Entity
 public class Book {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long  id;
+    private Long id;
 
-    @Column(nullable = false,unique = true)
+    @Column(nullable = false, unique = true)
     private String isbn;
 
     @Column(nullable = false)
@@ -30,8 +31,8 @@ public class Book {
     @Column(nullable = false)
     private String author;
 
-    @JoinColumn(nullable = false)
     @ManyToOne
+    @JoinColumn(name = "genre_id", nullable = false)
     private Genre genre;
 
     private String publisher;
@@ -50,10 +51,14 @@ public class Book {
     private Integer totalCopies;
 
     private BigDecimal price;
-    private String genreName;
-    private String genreCode;
-    private Long genreId;
 
+    private String genreName;
+
+    private String genreCode;
+
+    // Read-only mapping of the genre foreign key
+    @Column(name = "genre_id", insertable = false, updatable = false)
+    private Long genreId;
 
     private String coverImageUrl;
 
@@ -68,13 +73,13 @@ public class Book {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-
     @AssertTrue(message = "Available copies cannot exceed total copies")
-    public boolean isAvailableCopiesIsValid(){
-        if (totalCopies==null || availabeCopies == null){
+    public boolean isAvailableCopiesIsValid() {
+
+        if (totalCopies == null || availabeCopies == null) {
             return true;
         }
-        return availabeCopies<=totalCopies;
-    }
 
+        return availabeCopies <= totalCopies;
+    }
 }
