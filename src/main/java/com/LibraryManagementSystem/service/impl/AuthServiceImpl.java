@@ -1,0 +1,101 @@
+package com.LibraryManagementSystem.service.impl;
+
+import com.LibraryManagementSystem.config.JwtProvider;
+import com.LibraryManagementSystem.domain.UserRole;
+import com.LibraryManagementSystem.dto.UserDto;
+import com.LibraryManagementSystem.exception.UserException;
+import com.LibraryManagementSystem.mapper.UserMapper;
+import com.LibraryManagementSystem.model.User;
+import com.LibraryManagementSystem.repositary.UserRepositary;
+import com.LibraryManagementSystem.response.AuthResponse;
+import com.LibraryManagementSystem.service.AuthService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.authentication.PasswordEncoderParser;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+
+@Service
+@RequiredArgsConstructor
+public class AuthServiceImpl implements AuthService {
+
+    private final UserRepositary userRepositary;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtProvider jwtProvider;
+
+    @Override
+    public AuthResponse login(String username, String password) {
+     Authentication authentication = authenticate(username,password);
+
+     SecurityContextHolder.getContext().setAuthentication(authentication);
+       String token = jwtProvider.genrateToken(authentication);
+
+
+        User user = userRepositary.findByEmail(username);
+
+        user.setLastLogin(LocalDateTime.now());
+        userRepositary.save(user);
+
+        AuthResponse response = new AuthResponse();
+        response.setTitle("Login Success");
+        response.setMessage("Welcome Back " + username);
+        response.setJwt(token);
+        response.setUser(UserMapper.toDto(user));
+
+        return response;
+
+    }
+
+    private Authentication authenticate(String username, String password) {
+        UserDetails userDetails  = customUserServiceImplimentation.loadUserByName()
+    }
+
+    @Override
+    public AuthResponse signUp(UserDto req) throws UserException {
+        User user = userRepositary.findByEmail(req.getEmail());
+
+        if (user == null){
+            throw new UserException("Email Id already  registered");
+        }
+        User createdUser = new User();
+        createdUser.setEmail(req.getEmail());
+        createdUser.setPassword(passwordEncoder.encode(req.getPassword()));
+        createdUser.setPhoneNumber(req.getPhoneNumber());
+        createdUser.setFullName(req.getFullName());
+        createdUser.setLastLogin(LocalDateTime.now());
+        createdUser.setRole(UserRole.USER);
+
+
+        User savedUser = userRepositary.save(createdUser);
+
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+                savedUser.getEmail(),savedUser.getPassword());
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        String jwt  = jwtProvider.genrateToken(authentication);
+        AuthResponse response = new AuthResponse();
+        response.setJwt(jwt);
+        response.setTitle("Welcome " + createdUser.getFullName());
+        response.setMessage("Register success");
+        response.setUser(UserMapper.toDto(savedUser));
+
+        return response;
+
+    }
+
+    @Override
+    public void createPasswordResetToken(String email) {
+
+    }
+
+    @Override
+    public void resetPassword(String token, String newPassword) {
+
+    }
+}
