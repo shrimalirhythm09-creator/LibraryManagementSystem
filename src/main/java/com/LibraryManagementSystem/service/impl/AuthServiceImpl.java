@@ -10,6 +10,7 @@ import com.LibraryManagementSystem.repositary.UserRepositary;
 import com.LibraryManagementSystem.response.AuthResponse;
 import com.LibraryManagementSystem.service.AuthService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.authentication.PasswordEncoderParser;
 import org.springframework.security.core.Authentication;
@@ -29,6 +30,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepositary userRepositary;
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
+    private final AuthenticationManager authenticationManager;
 
     @Override
     public AuthResponse login(String username, String password) {
@@ -53,9 +55,12 @@ public class AuthServiceImpl implements AuthService {
 
     }
 
-    private Authentication authenticate(String username, String password) {
-        UserDetails userDetails  = customUserServiceImplimentation.loadUserByName()
-    }
+        private Authentication authenticate(String username, String password) {
+
+            return authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(username, password)
+            );
+        }
 
     @Override
     public AuthResponse signUp(UserDto req) throws UserException {
