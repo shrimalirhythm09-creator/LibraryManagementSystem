@@ -4,4 +4,7 @@ import com.LibraryManagementSystem.model.SubscriptionPlan;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SubscriptionPlanRepositary extends JpaRepository<SubscriptionPlan,Long> {
+
+    Boolean existByPlanCode(String  planCode);
+
 }

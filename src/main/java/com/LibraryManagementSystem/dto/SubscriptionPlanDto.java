@@ -29,13 +29,13 @@ public class SubscriptionPlanDto {
 
     @NotNull(message = "Duration is required")
     @Positive(message = "Duration must be greater than zero")
-    private Integer durationDays;
+    private String  durationDays;
 
     @NotNull(message = "Price is required")
     @DecimalMin(value = "0.0", message = "Price cannot be negative")
     @Digits(integer = 10, fraction = 2,
             message = "Price must have at most 10 integer digits and 2 decimal places")
-    private BigDecimal price;
+    private String price;
 
     @NotBlank(message = "Currency is required")
     @Pattern(regexp = "^[A-Z]{3}$",
