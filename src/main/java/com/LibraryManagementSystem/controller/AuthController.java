@@ -34,7 +34,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> loginUser(
             @RequestBody @Valid LoginRequest loginRequest) throws UserException {
-        AuthResponse response = authService.login(loginRequest.getUsername(),loginRequest.getPassword());
+        AuthResponse response = authService.login(loginRequest.getEmail(),loginRequest.getPassword());
         return ResponseEntity.ok(response);
 
     }

@@ -45,7 +45,7 @@ public class Book {
 
     private String description;
 
-    private Integer availabeCopies;
+    private Integer availableCopies;
 
     @Column(nullable = false)
     private Integer totalCopies;
@@ -76,10 +76,10 @@ public class Book {
     @AssertTrue(message = "Available copies cannot exceed total copies")
     public boolean isAvailableCopiesIsValid() {
 
-        if (totalCopies == null || availabeCopies == null) {
+        if (totalCopies == null || availableCopies == null) {
             return true;
         }
 
-        return availabeCopies <= totalCopies;
+        return availableCopies <= totalCopies;
     }
 }

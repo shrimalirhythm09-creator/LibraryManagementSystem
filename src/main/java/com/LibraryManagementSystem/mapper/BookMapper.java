@@ -33,7 +33,7 @@ public class BookMapper {
                 .pages(book.getPages())
                 .description(book.getDescription())
                 .totalCopies(book.getTotalCopies())
-                .availabeCopies(book.getAvailabeCopies())
+                .availabeCopies(book.getAvailableCopies())
                 .price(book.getPrice())
                 .coverImageUrl(book.getCoverImageUrl())
                 .createdAt(book.getCreatedAt())
@@ -66,7 +66,7 @@ public class BookMapper {
         }
         book.setDescription(dto.getDescription());
         book.setTotalCopies(dto.getTotalCopies());
-        book.setAvailabeCopies(dto.getAvailabeCopies());
+        book.setAvailableCopies(dto.getAvailabeCopies());
         book.setPrice(dto.getPrice());
         book.setCoverImageUrl(dto.getCoverImageUrl());
         book.setActive(true);
@@ -92,7 +92,7 @@ public class BookMapper {
         book.setPages(bookDto.getPages());
         book.setDescription(bookDto.getDescription());
         book.setTotalCopies(bookDto.getTotalCopies());
-        book.setAvailabeCopies(bookDto.getAvailabeCopies());
+        book.setAvailableCopies(bookDto.getAvailabeCopies());
         book.setPrice(bookDto.getPrice());
         book.setCoverImageUrl(bookDto.getCoverImageUrl());
 

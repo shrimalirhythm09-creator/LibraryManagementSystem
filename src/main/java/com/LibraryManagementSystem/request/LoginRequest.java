@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 public class LoginRequest {
 
     @NotNull(message = "Username or email is required")
-    private String  username;
+    private String  email;
 
     @NotNull(message = "password is required")
     private String password;

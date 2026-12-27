@@ -23,12 +23,6 @@ public class BookController {
 
     private final BookService bookService;
 
-    @PostMapping("/create")
-    public ResponseEntity<BookDto> createBook(
-            @Valid @RequestBody BookDto bookDto) throws BookException {
-        BookDto createdBook = bookService.createBook(bookDto);
-        return ResponseEntity.ok(createdBook);
-    }
 
     @PostMapping("/bulk")
     public ResponseEntity<List<BookDto>> createBookInBulks(
