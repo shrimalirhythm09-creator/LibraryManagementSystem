@@ -1,19 +1,19 @@
 package com.LibraryManagementSystem.service;
 
-import com.LibraryManagementSystem.dto.SubscriptionPlanDto;
-import com.LibraryManagementSystem.model.SubscriptionPlan;
+import com.LibraryManagementSystem.dto.SubscriptionDto;
+import com.LibraryManagementSystem.exception.SubscriptionException;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
 public interface SubscriptionService {
 
-    SubscriptionPlanDto createSubscription(SubscriptionPlanDto planDto);
+    SubscriptionDto subscibe(SubscriptionDto  subscriptionDto) throws Exception;
+    SubscriptionDto getUsersActiveSubscription(Long userId) throws Exception;
 
-    SubscriptionPlanDto updateSubscriptionPlan(Long id, SubscriptionPlanDto plandto);
+    SubscriptionDto cancelSubscription(Long subscriptionId,String reason) throws SubscriptionException;
+    SubscriptionDto  activateSubscription(Long subscriptionId,Long paymentId) throws SubscriptionException;
+    List<SubscriptionDto> getAllSubsctiption(Pageable pageable);
 
-    void deleteSubscriptionPlan(Long planId);
-    List<SubscriptionPlanDto>getAllSubscriptionPlan();
-
-
-
+    void deactivateExpiredSubscription() throws  Exception;
 }

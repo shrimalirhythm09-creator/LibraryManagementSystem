@@ -2,7 +2,10 @@ package com.LibraryManagementSystem.mapper;
 
 import com.LibraryManagementSystem.dto.SubscriptionPlanDto;
 import com.LibraryManagementSystem.model.SubscriptionPlan;
+import org.springframework.stereotype.Component;
 
+
+@Component
 public class SubscriptionPlanMapper {
 
     public SubscriptionPlanDto toDto(SubscriptionPlan plan) {

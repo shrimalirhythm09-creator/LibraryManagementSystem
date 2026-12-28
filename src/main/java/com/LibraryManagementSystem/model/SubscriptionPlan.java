@@ -25,7 +25,7 @@ public class SubscriptionPlan{
     private String  planCode;
 
 
-    @Column(nullable = false,unique = true)
+    @Column(nullable = false)
     private String name;
 
     private String description;
@@ -34,7 +34,7 @@ public class SubscriptionPlan{
     private String durationDays;
 
     @Column(nullable = false)
-    private String price;
+    private String  price;
 
     private String currency = "INR";
 

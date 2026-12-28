@@ -31,6 +31,7 @@ public class SecurityConfig {
                 management.sessionCreationPolicy(SessionCreationPolicy.STATELESS
                 ))
                 .authorizeHttpRequests(Authorize ->Authorize
+                        .requestMatchers("/api/subscription-plans/admin/**").authenticated()
                         .requestMatchers("/api/**").authenticated()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().permitAll()
