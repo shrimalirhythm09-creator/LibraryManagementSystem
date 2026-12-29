@@ -3,6 +3,7 @@ package com.LibraryManagementSystem.service.impl;
 import com.LibraryManagementSystem.domain.PaymentGateaway;
 import com.LibraryManagementSystem.domain.PaymentStatus;
 import com.LibraryManagementSystem.dto.PaymentDto;
+import com.LibraryManagementSystem.mapper.PaymentMapper;
 import com.LibraryManagementSystem.model.Payment;
 import com.LibraryManagementSystem.model.Subscription;
 import com.LibraryManagementSystem.model.User;
@@ -31,6 +32,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final SubscriptionRepositary subscriptionRepositary;
     private final PaymentRepositary  paymentRepositary;
     private final RazorpayService razorpayService;
+    private final PaymentMapper paymentMapper;
 
     @Override
     public PaymentInitiateResponse initiateRequest(PaymentInitiateRequest request) {
@@ -98,6 +100,8 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public Page<PaymentDto> getALlPayments(Pageable pageable) {
+        Page<Payment> payments = paymentRepositary.findAll(pageable);
+
         return null;
     }
 }
