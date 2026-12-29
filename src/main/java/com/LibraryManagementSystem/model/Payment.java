@@ -1,9 +1,15 @@
 package com.LibraryManagementSystem.model;
 
 
+import com.LibraryManagementSystem.domain.PaymentGateaway;
+import com.LibraryManagementSystem.domain.PaymentStatus;
 import com.LibraryManagementSystem.domain.PaymentType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -24,4 +30,30 @@ public class Payment {
     private Subscription subscription;
 
     private PaymentType paymentType;
+
+    private PaymentStatus paymentStatus;
+
+    @Enumerated(EnumType.STRING)
+    private PaymentGateaway gateaway;
+
+    private Long amount;
+    private String  transactionId;
+    private String gateawayPaymentId;
+    private String gateawaySignature;
+
+    private String description;
+
+    private String failureReason;
+
+    @CreationTimestamp
+    private LocalDateTime initatedAt;
+
+    private LocalDateTime completedAt;
+
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
+
+    @CreationTimestamp
+    private LocalDateTime created;
+
 }
