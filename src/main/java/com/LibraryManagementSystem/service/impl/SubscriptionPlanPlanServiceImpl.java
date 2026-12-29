@@ -2,6 +2,7 @@ package com.LibraryManagementSystem.service.impl;
 
 import com.LibraryManagementSystem.dto.SubscriptionPlanDto;
 import com.LibraryManagementSystem.mapper.SubscriptionPlanMapper;
+import com.LibraryManagementSystem.model.Subscription;
 import com.LibraryManagementSystem.model.SubscriptionPlan;
 import com.LibraryManagementSystem.model.User;
 import com.LibraryManagementSystem.repositary.SubscriptionPlanRepositary;
@@ -66,5 +67,15 @@ public class SubscriptionPlanPlanServiceImpl implements SubscriptionPlanService 
                 .map(planMapper :: toDto)
                 .collect(Collectors.toList()
                 );
+    }
+
+    @Override
+    public SubscriptionPlan getSubscriptionByPlanCode(String subscriptionPlanCode) throws Exception {
+       SubscriptionPlan plan =  subscriptionPlanRepositary.findByPlanCode(subscriptionPlanCode);
+
+       if (plan == null){
+           throw  new Exception("Plan not found");
+       }
+       return plan;
     }
 }

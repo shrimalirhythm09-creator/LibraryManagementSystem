@@ -1,6 +1,7 @@
 package com.LibraryManagementSystem.service;
 
 import com.LibraryManagementSystem.dto.SubscriptionPlanDto;
+import com.LibraryManagementSystem.model.SubscriptionPlan;
 
 import java.util.List;
 
@@ -13,6 +14,6 @@ public interface SubscriptionPlanService {
     void deleteSubscriptionPlan(Long planId) throws Exception;
     List<SubscriptionPlanDto>getAllSubscriptionPlan();
 
-
+     SubscriptionPlan getSubscriptionByPlanCode(String subscriptionPlanCode) throws Exception;
 
 }

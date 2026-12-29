@@ -34,7 +34,7 @@ public class SubscriptionPlan{
     private String durationDays;
 
     @Column(nullable = false)
-    private String  price;
+    private Long  price;
 
     private String currency = "INR";
 

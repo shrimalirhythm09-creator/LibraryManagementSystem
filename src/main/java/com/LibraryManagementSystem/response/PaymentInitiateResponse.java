@@ -17,7 +17,7 @@ public class PaymentInitiateResponse {
     private String razorpayOrderId;
 
     private PaymentGateaway paymentGateaway;
-
+    private String  transactionId;
     private Long amount;
     private String  currency;
     private String description;

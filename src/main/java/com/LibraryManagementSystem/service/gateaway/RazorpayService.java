@@ -2,7 +2,9 @@ package com.LibraryManagementSystem.service.gateaway;
 
 import com.LibraryManagementSystem.domain.PaymentType;
 import com.LibraryManagementSystem.model.Payment;
+import com.LibraryManagementSystem.model.SubscriptionPlan;
 import com.LibraryManagementSystem.model.User;
+import com.LibraryManagementSystem.service.SubscriptionPlanService;
 import com.LibraryManagementSystem.service.response.PaymentLinkResponse;
 import com.razorpay.PaymentLink;
 import com.razorpay.RazorpayClient;
@@ -16,6 +18,8 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class RazorpayService {
+
+    private final SubscriptionPlanService subscriptionPlanService;
 
     @Value("${razorpay.key.id : }")
     private String razorpayKeyId;
@@ -99,6 +103,38 @@ public class RazorpayService {
         } catch (RazorpayException e) {
             throw new Exception("Failed to fetch payment Details :  " + e.getMessage(),e);
         }
+    }
+
+    public boolean isValidPayment(String paymentId){
+        try {
+           JSONObject paymentDetails = fetchPaymentDetails(paymentId);
+           String status = paymentDetails.optString("status");
+           long amount = paymentDetails.optLong("amount");
+           long amountInRuppess = amount/100;
+
+           JSONObject notes = paymentDetails.getJSONObject("notes");
+           String paymentType = notes.optString("type");
+
+           if (!"captured".equalsIgnoreCase(status)){
+               return  false;
+           }
+
+
+           if (paymentType.equals(PaymentType.MEMBERSHIP.toString())){
+               String planCode = notes.optString("plan");
+               SubscriptionPlan subscriptionPlan =
+                       subscriptionPlanService.getSubscriptionByPlanCode(planCode);
+               return amountInRuppess == subscriptionPlan.getPrice();
+           } else if (paymentType.equals(PaymentType.FINE.toString())) {
+               Long fineId = notes.getLong("fine_id");
+
+           }
+           return false;
+
+        } catch (Exception e) {
+            return false;
+        }
+
     }
 
 
