@@ -21,10 +21,18 @@ import com.LibraryManagementSystem.service.BookLoanService;
 import com.LibraryManagementSystem.service.SubscriptionService;
 import com.LibraryManagementSystem.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -60,7 +68,19 @@ public class BookLoanServiceImpl implements BookLoanService {
         }
         bookLoan.setStatus(condition);
 
-        return null;
+        bookLoan.setNotes("book returned by user");
+
+        bookLoan.setOverdueDays(0);
+        bookLoan.setIsOverDue(false);
+
+        if (condition!=BookLoanStatus.LOST){
+            Book book = bookLoan.getBook();
+            book.setAvailableCopies(book.getAvailableCopies()+1);
+            bookRepositary.save(book);
+        }
+
+        BookLoan savedBookLoan = bookLoanRepositary.save(bookLoan);
+        return bookLoanMapper.toDto(savedBookLoan);
     }
 
     @Override
@@ -124,22 +144,166 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Override
-    public BookLoanDto renewCheckout(RenewalRequest renewalRequest) {
-        return null;
+    public BookLoanDto renewCheckout(RenewalRequest renewalRequest) throws Exception {
+        BookLoan bookLoan = bookLoanRepositary.findById(renewalRequest.getBookLoanId())
+                .orElseThrow(() ->new Exception("bookloan not found"));
+
+        if (!bookLoan.canRenew()){
+            throw  new BookException("book cannot be renewed");
+        }
+        bookLoan.setDueDate(bookLoan.getDueDate()
+                .plusDays(renewalRequest.getExtensionDays()));
+
+        bookLoan.setRenewalCount(bookLoan.getRenewalCount()+1);
+        bookLoan.setNotes("book renewed by the user");
+
+
+        BookLoan savedBookLoan = bookLoanRepositary.save(bookLoan);
+
+        return bookLoanMapper.toDto(savedBookLoan);
     }
 
     @Override
-    public PageResponse<BookLoanDto> getMyBookLoans(BookLoanStatus status, int page, int size) {
-        return null;
+    public PageResponse<BookLoanDto> getMyBookLoans(BookLoanStatus status, int page, int size)
+            throws Exception {
+        User currentUser = userService.getCurrentUser();
+        Page<BookLoan> bookLoans;
+        if (status!=null){
+            Pageable pageable = PageRequest.of(page, size, Sort.by("dueDate").ascending());
+
+          bookLoans = bookLoanRepositary.findByStatusAndUser(
+                    status,
+                    currentUser.getId(),
+                    pageable
+            );
+        }else{
+            Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+             bookLoans = bookLoanRepositary.findByUserId(currentUser.getId(),pageable);
+
+        }
+
+        return convertToPageResponse(bookLoans);
     }
 
     @Override
-    public PageResponse<BookLoanDto> getBookLoans(BookLoanSearchRequest request) {
-        return null;
+    public PageResponse<BookLoanDto> getBookLoans(
+            BookLoanSearchRequest request) throws Exception {
+
+        Pageable pageable = createPagable(
+                request.getPage(),
+                request.getSize(),
+                request.getSortBy(),
+                request.getSortDirection()
+        );
+
+        Page<BookLoan> bookLoans;
+
+        if (Boolean.TRUE.equals(request.getOverdueOnly())) {
+
+            bookLoans = bookLoanRepositary.findOverDueBookLoans(
+                    LocalDate.now(),
+                    pageable
+            );
+
+        } else if (request.getBookId() != null) {
+
+            bookLoans = bookLoanRepositary.findByBookId(
+                    request.getBookId(),
+                    pageable
+            );
+
+        } else if (request.getStatus() != null) {
+
+            bookLoans = bookLoanRepositary.findByStatus(
+                    request.getStatus(),
+                    pageable
+            );
+
+        } else if (request.getStartDate() != null
+                && request.getEndDate() != null) {
+
+            bookLoans = bookLoanRepositary.findBookLoansByDateRange(
+                    request.getStartDate(),
+                    request.getEndDate(),
+                    pageable
+            );
+
+        } else {
+
+            bookLoans = bookLoanRepositary.findAll(pageable);
+        }
+
+        return convertToPageResponse(bookLoans);
     }
 
     @Override
     public int updateOverDueBookLoan() {
-        return 0;
+        Pageable pageable = PageRequest.of(0, 1000);
+
+        Page<BookLoan> overDuePage = bookLoanRepositary.findOverDueBookLoans(
+                LocalDate.now(),
+                pageable
+        );
+
+        int updateCount = 0;
+        for (BookLoan bookLoan : overDuePage.getContent()) {
+            if (bookLoan.getStatus() == BookLoanStatus.CHECK_OUT) {
+                bookLoan.setStatus(BookLoanStatus.OVERDUE);
+                bookLoan.setIsOverDue(true);
+            }
+//            int overdueDays = fineCalculationService.calculateOverDuesDate(
+//                    bookLoan.getDueDate(),LocalDate.now()
+//            );
+//            bookLoan.setOverdueDays(overdueDays);
+
+            int overdueDays = calculateOverdueDays(
+                    bookLoan.getDueDate(),
+                    LocalDate.now()
+            );
+
+
+            bookLoanRepositary.save(bookLoan);
+            updateCount++;
+
+        }
+        return updateCount;
+    }
+
+    private Pageable createPagable(
+            int page,int size,String sortBy,String sortDirections
+    ){
+        size = Math.min(size,100);
+        size= Math.max(size,1);
+
+        Sort sort = sortDirections.equalsIgnoreCase("ASC")
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        return PageRequest.of(page,size,sort);
+    }
+
+    private PageResponse<BookLoanDto> convertToPageResponse(Page<BookLoan> bookLoanPage){
+        List<BookLoanDto> bookLoanDtos = bookLoanPage.getContent()
+                .stream()
+                .map(bookLoanMapper::toDto)
+                .collect(Collectors.toList());
+
+        return new PageResponse<>(
+                bookLoanDtos,
+                bookLoanPage.getNumber(),
+                bookLoanPage.getSize(),
+                bookLoanPage.getTotalElements(),
+                bookLoanPage.getTotalPages(),
+                bookLoanPage.isLast(),
+                bookLoanPage.isFirst(),
+                bookLoanPage.isEmpty()
+        );
+    }
+
+    public int calculateOverdueDays(LocalDate dueDate,LocalDate today){
+        if (today.isBefore(dueDate) || today.isEqual(dueDate)){
+            return 0;
+        }
+        return (int) ChronoUnit.DAYS.between(dueDate,today);
     }
 }

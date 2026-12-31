@@ -15,9 +15,9 @@ public interface BookLoanService {
     BookLoanDto checkOutBook(CheckoutRequest request) throws Exception;
     BookLoanDto checkInBook(CheckinRequest request, String bookId) throws Exception;
     BookLoanDto checkoutBookForUser(Long userId,CheckoutRequest request) throws Exception;
-    BookLoanDto renewCheckout(RenewalRequest renewalRequest);
-    PageResponse<BookLoanDto> getMyBookLoans(BookLoanStatus status,int page,int size);
-    PageResponse<BookLoanDto> getBookLoans(BookLoanSearchRequest request);
+    BookLoanDto renewCheckout(RenewalRequest renewalRequest) throws Exception;
+    PageResponse<BookLoanDto> getMyBookLoans(BookLoanStatus status,int page,int size) throws Exception;
+    PageResponse<BookLoanDto> getBookLoans(BookLoanSearchRequest request) throws Exception;
     int updateOverDueBookLoan();
 
 }

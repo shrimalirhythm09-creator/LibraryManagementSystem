@@ -75,4 +75,10 @@ public class BookLoan {
                 ||
                 status==BookLoanStatus.OVERDUE;
     }
+
+    public boolean canRenew(){
+        return status == BookLoanStatus.CHECK_OUT
+                && !isOverDue
+                && renewalCount<maxRenewals;
+    }
 }
