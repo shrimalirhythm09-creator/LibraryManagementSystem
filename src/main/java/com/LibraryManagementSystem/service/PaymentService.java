@@ -10,7 +10,7 @@ import org.springframework.data.domain.Pageable;
 public interface PaymentService {
 
     PaymentInitiateResponse initiateRequest(PaymentInitiateRequest request);
-    PaymentDto verifyPayment(PaymentVerifyRequest paymentVerifyRequest);
+    PaymentDto verifyPayment(PaymentVerifyRequest paymentVerifyRequest) throws Exception;
     Page<PaymentDto> getALlPayments(Pageable pageable);
 
 }

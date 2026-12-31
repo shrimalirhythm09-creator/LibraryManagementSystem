@@ -1,5 +1,7 @@
 package com.LibraryManagementSystem.service.impl;
 
+import com.LibraryManagementSystem.domain.PaymentGateaway;
+import com.LibraryManagementSystem.domain.PaymentType;
 import com.LibraryManagementSystem.dto.SubscriptionDto;
 import com.LibraryManagementSystem.exception.SubscriptionException;
 import com.LibraryManagementSystem.mapper.SubscriptionMapper;
@@ -8,6 +10,9 @@ import com.LibraryManagementSystem.model.SubscriptionPlan;
 import com.LibraryManagementSystem.model.User;
 import com.LibraryManagementSystem.repositary.SubscriptionPlanRepositary;
 import com.LibraryManagementSystem.repositary.SubscriptionRepositary;
+import com.LibraryManagementSystem.response.PaymentInitiateRequest;
+import com.LibraryManagementSystem.response.PaymentInitiateResponse;
+import com.LibraryManagementSystem.service.PaymentService;
 import com.LibraryManagementSystem.service.SubscriptionService;
 import com.LibraryManagementSystem.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -26,9 +31,10 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     private final UserService userService;
     private final SubscriptionRepositary subscriptionRepositary;
     private final SubscriptionPlanRepositary subscriptionPlanRepositary;
+    private final PaymentService paymentService;
 
     @Override
-    public SubscriptionDto subscibe(SubscriptionDto subscriptionDto) throws Exception {
+    public PaymentInitiateResponse subscibe(SubscriptionDto subscriptionDto) throws Exception {
         User user = userService.getCurrentUser();
         SubscriptionPlan plan = subscriptionPlanRepositary.findById(subscriptionDto.getPlanId())
                 .orElseThrow(() -> new Exception("Plan not found"));
@@ -39,7 +45,18 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         subscription.setIsActive(false);
         Subscription  savedSubscription =  subscriptionRepositary.save(subscription);
 
-        return subscriptionMapper.toDto(savedSubscription);
+        PaymentInitiateRequest paymentInitiateRequest =
+          PaymentInitiateRequest.builder()
+                  .userId(user.getId())
+                  .subscriptionId(savedSubscription.getId())
+                  .paymentType(PaymentType.MEMBERSHIP)
+                  .gateaway(PaymentGateaway.RAZORPAY)
+                  .amount(Long.valueOf(subscription.getPrice()))
+                  .description("Library Subscription : " + plan.getName())
+                  .build();
+
+
+        return paymentService.initiateRequest(paymentInitiateRequest);
     }
 
     @Override

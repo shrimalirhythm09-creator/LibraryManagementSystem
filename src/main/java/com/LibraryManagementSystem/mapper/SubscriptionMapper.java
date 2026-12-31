@@ -68,21 +68,29 @@ public class SubscriptionMapper {
         return subscriptionDto;
     }
 
-    public Subscription toEntity(SubscriptionDto subscriptionDto, SubscriptionPlan plan, User user) {
+
+    public Subscription toEntity(
+            SubscriptionDto subscriptionDto,
+            SubscriptionPlan plan,
+            User user
+    ) {
 
         if (subscriptionDto == null) {
             return null;
         }
 
         Subscription subscription = new Subscription();
-        subscription.setId(subscriptionDto.getPlanId());
+
+        // Do not set Subscription ID.
+        // Database will generate it.
+
         subscription.setUser(user);
         subscription.setPlan(plan);
         subscription.setNotes(subscriptionDto.getNotes());
 
-
         return subscription;
     }
+
 
     @SneakyThrows
     public List<SubscriptionDto> toDtoList(List<Subscription> subscriptions){

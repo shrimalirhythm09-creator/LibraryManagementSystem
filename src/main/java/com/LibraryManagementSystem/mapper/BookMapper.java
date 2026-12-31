@@ -38,7 +38,7 @@ public class BookMapper {
                 .coverImageUrl(book.getCoverImageUrl())
                 .createdAt(book.getCreatedAt())
                 .updatedAt(book.getUpdatedAt())
-                .active(book.isActive())
+                .active(book.getActive())
                 .build();
 
         return dto;

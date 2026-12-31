@@ -35,7 +35,7 @@ public class SubscriptionPlanDto {
     @DecimalMin(value = "0.0", message = "Price cannot be negative")
     @Digits(integer = 10, fraction = 2,
             message = "Price must have at most 10 integer digits and 2 decimal places")
-    private String price;
+    private Long price;
 
     @NotBlank(message = "Currency is required")
     @Pattern(regexp = "^[A-Z]{3}$",

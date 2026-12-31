@@ -3,12 +3,14 @@ package com.LibraryManagementSystem.response;
 import com.LibraryManagementSystem.domain.PaymentGateaway;
 import com.LibraryManagementSystem.domain.PaymentType;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class PaymentInitiateRequest {
 
     private Long userId;

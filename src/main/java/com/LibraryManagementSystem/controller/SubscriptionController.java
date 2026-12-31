@@ -3,6 +3,7 @@ package com.LibraryManagementSystem.controller;
 import com.LibraryManagementSystem.dto.SubscriptionDto;
 import com.LibraryManagementSystem.exception.SubscriptionException;
 import com.LibraryManagementSystem.response.ApiResponse;
+import com.LibraryManagementSystem.response.PaymentInitiateResponse;
 import com.LibraryManagementSystem.service.SubscriptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -24,7 +25,7 @@ public class SubscriptionController {
     public ResponseEntity<?> subscribe(
             @RequestBody SubscriptionDto subscriptionDto
             )throws Exception{
-        SubscriptionDto dto  = subscriptionService.subscibe(subscriptionDto);
+        PaymentInitiateResponse dto  = subscriptionService.subscibe(subscriptionDto);
         return ResponseEntity.ok(dto);
     }
 

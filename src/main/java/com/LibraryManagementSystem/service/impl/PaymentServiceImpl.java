@@ -3,6 +3,7 @@ package com.LibraryManagementSystem.service.impl;
 import com.LibraryManagementSystem.domain.PaymentGateaway;
 import com.LibraryManagementSystem.domain.PaymentStatus;
 import com.LibraryManagementSystem.dto.PaymentDto;
+import com.LibraryManagementSystem.eventPublisher.PaymentEventPublisher;
 import com.LibraryManagementSystem.mapper.PaymentMapper;
 import com.LibraryManagementSystem.model.Payment;
 import com.LibraryManagementSystem.model.Subscription;
@@ -17,6 +18,7 @@ import com.LibraryManagementSystem.service.PaymentService;
 import com.LibraryManagementSystem.service.gateaway.RazorpayService;
 import com.LibraryManagementSystem.service.response.PaymentLinkResponse;
 import lombok.RequiredArgsConstructor;
+import org.json.JSONObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepositary  paymentRepositary;
     private final RazorpayService razorpayService;
     private final PaymentMapper paymentMapper;
+    private final PaymentEventPublisher paymentEventPublisher;
 
     @Override
     public PaymentInitiateResponse initiateRequest(PaymentInitiateRequest request) {
@@ -94,14 +97,41 @@ public class PaymentServiceImpl implements PaymentService {
 
     }
     @Override
-    public PaymentDto verifyPayment(PaymentVerifyRequest paymentVerifyRequest) {
-        return null;
+    public PaymentDto verifyPayment(PaymentVerifyRequest paymentVerifyRequest) throws Exception {
+
+        JSONObject paymentDetails  = razorpayService.fetchPaymentDetails(
+                paymentVerifyRequest.getRazorpayPaymentId()
+        );
+
+        JSONObject notes = paymentDetails.getJSONObject("notes");
+
+        Long paymentId = Long.parseLong(notes.optString("payment_id"));
+
+        Payment payment = paymentRepositary.findById(paymentId).get();
+
+        boolean isValid = razorpayService.isValidPayment(paymentVerifyRequest.getRazorpayPaymentId());
+        if (PaymentGateaway.RAZORPAY == payment.getGateaway()){
+            if (isValid){
+                payment.setGateawayPaymentId(paymentVerifyRequest.getRazorpayPaymentId());
+
+            }
+
+        }
+        if (isValid){
+            payment.setPaymentStatus(PaymentStatus.SUCCESS);
+            payment.setCompletedAt(LocalDateTime.now());
+         payment =   paymentRepositary.save(payment);
+
+
+         paymentEventPublisher.publishPaymentSuccessEvent(payment);
+        }
+        return paymentMapper.toDto(payment);
+
     }
 
     @Override
     public Page<PaymentDto> getALlPayments(Pageable pageable) {
         Page<Payment> payments = paymentRepositary.findAll(pageable);
-
-        return null;
+        return payments.map(paymentMapper :: toDto);
     }
 }

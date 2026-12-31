@@ -21,10 +21,10 @@ public class RazorpayService {
 
     private final SubscriptionPlanService subscriptionPlanService;
 
-    @Value("${razorpay.key.id : }")
+    @Value("${razorpay.key.id}")
     private String razorpayKeyId;
 
-    @Value("${razorpay.key.secret: }")
+    @Value("${razorpay.key.secret}")
     private String razorpayKeySecret;
 
     @Value("${razorpay.callback.base-url:http://localhost:5173}")
@@ -33,7 +33,7 @@ public class RazorpayService {
     public PaymentLinkResponse createPaymentLink(User user, Payment payment){
         try {
             RazorpayClient razorpayClient = new RazorpayClient(razorpayKeyId,razorpayKeySecret);
-            Long amountInPaisa = payment.getAmount()*(new java.math.BigDecimal("100")).intValue();
+            Long amountInPaisa = payment.getAmount()*100;
             JSONObject paymentLinkRequest = new JSONObject();
             paymentLinkRequest.put("amount",amountInPaisa);
             paymentLinkRequest.put("currency","INR");
@@ -60,14 +60,14 @@ public class RazorpayService {
             String  successUrl =  callbackBaseUrl + "/payment-success" + payment.getId();
 
             paymentLinkRequest.put("callback_url",successUrl);
-            paymentLinkRequest.put("callback_meathod","get");
+            paymentLinkRequest.put("callback_method","get");
 
             JSONObject notes = new JSONObject();
             notes.put("user_Id",user.getId());
             notes.put("payment-id",payment.getId());
 
             if (payment.getPaymentType() == PaymentType.MEMBERSHIP){
-                notes.put("subscriptionId",payment.getSubscription());
+                notes.put("subscriptionId",payment.getSubscription().getId());
                 notes.put("plan",payment.getSubscription().getPlan().getPlanCode());
                 notes.put("type",PaymentType.MEMBERSHIP);
             } else if (payment.getPaymentType() == PaymentType.FINE) {
@@ -80,7 +80,7 @@ public class RazorpayService {
 
             PaymentLink paymentLink  = razorpayClient.paymentLink.create(paymentLinkRequest);
 
-            String paymentUrl = paymentLink.get("short-url");
+            String paymentUrl = paymentLink.get("short_url");
             String  paymentLinkId = paymentLink.get("id");
 
             PaymentLinkResponse paymentLinkResponse = new PaymentLinkResponse();

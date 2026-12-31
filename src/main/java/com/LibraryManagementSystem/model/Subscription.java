@@ -38,6 +38,7 @@ public class Subscription {
    private Integer maxBooksAllowed;
    private Integer maxDaysPerBooks;
    private Boolean autoRenew;
+   private String currency;
 
    private LocalDateTime cancelledAt;
    private String cancelReason;
@@ -92,9 +93,9 @@ public class Subscription {
     }
     public  void initializeFromPlan(){
         if (plan != null){
-            this.planName = planCode;
+            this.planName = plan.getName();
             this.planCode =plan.getPlanCode();
-            this.price = plan.getPrice();
+            this.price = String.valueOf(plan.getPrice());
             this.maxBooksAllowed = plan.getMaxBookAllowed();
             this.maxDaysPerBooks = plan.getMaxDaysPerBook();
             if (startDate == null){

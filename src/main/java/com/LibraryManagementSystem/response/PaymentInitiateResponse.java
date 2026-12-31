@@ -13,9 +13,7 @@ import lombok.NoArgsConstructor;
 public class PaymentInitiateResponse {
 
     private Long paymentId;
-
     private String razorpayOrderId;
-
     private PaymentGateaway paymentGateaway;
     private String  transactionId;
     private Long amount;

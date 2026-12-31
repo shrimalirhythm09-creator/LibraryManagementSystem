@@ -63,7 +63,8 @@ public class Book {
     private String coverImageUrl;
 
     @Column(nullable = false)
-    private boolean active = true;
+    private Boolean active = true;
+
 
     @CreationTimestamp
     @Column(nullable = false)
