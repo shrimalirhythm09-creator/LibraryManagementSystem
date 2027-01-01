@@ -23,7 +23,7 @@ public interface BookLoanRepositary extends JpaRepository<BookLoan,Long> {
     WHERE c.user.id = :userId
       AND c.book.id = :bookId
       AND c.status = 'CHECKED_OUT'OR
-      b.status = 'OVERDUE'
+      c.status = 'OVERDUE'
 """)
     boolean hasActiveCheckout(
             @Param("userId") Long userId,

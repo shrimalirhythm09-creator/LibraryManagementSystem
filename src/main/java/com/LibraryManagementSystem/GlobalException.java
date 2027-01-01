@@ -18,6 +18,13 @@ public class GlobalException {
                 .body(new ApiResponse(e.getMessage(),false));
     }
 
+    @ExceptionHandler(com.LibraryManagementSystem.exception.BookException.class)
+    public ResponseEntity<ApiResponse> handleBookException(
+            com.LibraryManagementSystem.exception.BookException e){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ApiResponse(e.getMessage(),false));
+    }
+
     @ExceptionHandler(GenreException.class)
     public ResponseEntity<ApiResponse> handleGenreException(GenreException e){
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

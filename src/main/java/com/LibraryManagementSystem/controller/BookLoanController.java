@@ -6,8 +6,10 @@ import com.LibraryManagementSystem.request.BookLoanSearchRequest;
 import com.LibraryManagementSystem.request.CheckinRequest;
 import com.LibraryManagementSystem.request.CheckoutRequest;
 import com.LibraryManagementSystem.request.RenewalRequest;
+import com.LibraryManagementSystem.response.ApiResponse;
 import com.LibraryManagementSystem.response.PageResponse;
 import com.LibraryManagementSystem.service.BookLoanService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +25,7 @@ public class BookLoanController {
     // User: Checkout a book
     @PostMapping("/checkout")
     public ResponseEntity<BookLoanDto> checkOutBook(
-            @RequestBody CheckoutRequest request
+           @Valid @RequestBody CheckoutRequest request
     ) throws Exception {
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -78,7 +80,7 @@ public class BookLoanController {
     }
 
     // Admin: Search all book loans
-    @GetMapping("/admin")
+    @GetMapping("/admin/search")
     public ResponseEntity<PageResponse<BookLoanDto>> getBookLoans(
             @ModelAttribute BookLoanSearchRequest request
     ) throws Exception {
@@ -90,10 +92,11 @@ public class BookLoanController {
 
     // Admin: Update overdue book loans
     @PutMapping("/admin/update-overdue")
-    public ResponseEntity<Integer> updateOverDueBookLoan() {
+    public ResponseEntity<?> updateOverDueBookLoan() {
 
+        int updateCount  = bookLoanService.updateOverDueBookLoan();
         return ResponseEntity.ok(
-                bookLoanService.updateOverDueBookLoan()
+               new ApiResponse("overdue bookloans are updated",true)
         );
     }
 }

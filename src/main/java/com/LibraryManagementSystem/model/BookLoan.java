@@ -37,11 +37,9 @@ public class BookLoan {
     @Column(nullable = false,length = 20)
     private BookLoanStatus status;
 
-    @Column(nullable = false)
     private LocalDate checkoutDate;
 
 
-    @Column(nullable = false)
     private LocalDate returnDate;
 
     @Column(nullable = false)

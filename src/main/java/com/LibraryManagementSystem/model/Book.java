@@ -45,7 +45,9 @@ public class Book {
 
     private String description;
 
-    private Integer availableCopies;
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer availableCopies = 0;
 
     @Column(nullable = false)
     private Integer totalCopies;

@@ -83,44 +83,53 @@ public class BookLoanServiceImpl implements BookLoanService {
         return bookLoanMapper.toDto(savedBookLoan);
     }
 
+
     @Override
     public BookLoanDto checkoutBookForUser(Long userId, CheckoutRequest request)
             throws Exception {
+
         User user = userService.findById(userId);
 
         SubscriptionDto subscription = subscriptionService
                 .getUsersActiveSubscription(user.getId());
 
         Book book = bookRepositary.findById(request.getBookId())
-                .orElseThrow(() -> new BookException("book not found with id " + request.getBookId()));
+                .orElseThrow(() -> new BookException(
+                        "book not found with id " + request.getBookId()));
 
-        if (!book.getActive()){
+        if (!book.getActive()) {
             throw new BookException("book is not verified");
         }
-        if (book.getAvailableCopies() <= 0){
+
+        // Check available copies safely
+        Integer availableCopies = book.getAvailableCopies();
+
+        if (availableCopies == null || availableCopies <= 0) {
             throw new BookException("book not available");
         }
 
-        if (bookLoanRepositary.hasActiveCheckout(userId,book.getId())){
+        if (bookLoanRepositary.hasActiveCheckout(userId, book.getId())) {
             throw new BookException("book already has active checkout");
         }
 
-      long activeCheckout =bookLoanRepositary.countActiveBookLoansByUser(userId);
-        int maxBooksAllowed  = subscription.getMaxBooksAllowed();
+        long activeCheckout =
+                bookLoanRepositary.countActiveBookLoansByUser(userId);
 
-        if (activeCheckout>=maxBooksAllowed){
-            throw new Exception("You have reached your maximum number of books  allowed");
+        int maxBooksAllowed = subscription.getMaxBooksAllowed();
+
+        if (activeCheckout >= maxBooksAllowed) {
+            throw new Exception(
+                    "You have reached your maximum number of books allowed");
         }
 
-        long overDueCount = bookLoanRepositary.countOverdueBookLoanByUser(userId);
+        long overDueCount =
+                bookLoanRepositary.countOverdueBookLoanByUser(userId);
 
-        if (overDueCount>0){
-            throw  new Exception("first return old overdue book!");
+        if (overDueCount > 0) {
+            throw new Exception("First return old overdue book!");
         }
-
 
         BookLoan bookLoan = BookLoan.builder()
-                .id(userId)
                 .user(user)
                 .book(book)
                 .loanType(BookLoanType.CHECKOUT)
@@ -136,12 +145,14 @@ public class BookLoanServiceImpl implements BookLoanService {
                 .updatedAt(LocalDateTime.now())
                 .build();
 
-        book.setAvailableCopies(book.getAvailableCopies()-1);
+        book.setAvailableCopies(availableCopies - 1);
         bookRepositary.save(book);
 
         BookLoan savedBookLoan = bookLoanRepositary.save(bookLoan);
+
         return bookLoanMapper.toDto(savedBookLoan);
     }
+
 
     @Override
     public BookLoanDto renewCheckout(RenewalRequest renewalRequest) throws Exception {
